@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3122b">
+<meta name="robots" content="noindex, nofollow">
+<title>Papa B's North Pole Diner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#b3122b; --red-dk:#7d0b1d; --cream:#fff5e4; --cream-2:#f7e6c8;
+  --ink:#2a1a14; --mint:#2f8f6b; --chrome:#d9dde2; --gold:#f2b632;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--red)}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.45 Rubik,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{display:block}
+
+/* ---------- Header / sign ---------- */
+header{
+  background:var(--red);color:#fff;text-align:center;position:relative;
+  padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 0;overflow:hidden;
+}
+header::before{ /* falling snow */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(#fff 1.4px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.2px);
+  background-size:46px 46px,28px 28px;background-position:0 0,14px 20px;
+  animation:snow 14s linear infinite;
+}
+@keyframes snow{to{background-position:0 460px,14px 300px}}
+.sign{position:relative;display:inline-block;padding:14px 26px 16px;border:3px solid var(--chrome);border-radius:22px;
+  box-shadow:0 0 0 3px var(--red-dk),0 0 0 6px var(--chrome),0 10px 24px rgba(0,0,0,.25);background:var(--red-dk);margin-bottom:14px}
+.sign .papa{font:400 clamp(38px,11vw,54px)/1.05 Pacifico,cursive;color:#fff;
+  text-shadow:0 0 6px #ffd6dc,0 0 16px #ff5a74,0 0 30px #ff2a4a;animation:flick 6s infinite}
+.sign .np{font-weight:800;letter-spacing:.18em;font-size:clamp(13px,3.8vw,16px);color:var(--gold);margin-top:2px}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.6}94%{opacity:1}96%{opacity:.75}}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;
+  background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;margin:0 0 18px;position:relative}
+.dot{width:11px;height:11px;border-radius:50%;background:#999}
+.open .dot{background:#22b35a;box-shadow:0 0 0 4px rgba(34,179,90,.25);animation:pulse 1.8s infinite}
+.closed .dot{background:var(--red)}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(34,179,90,0)}}
+.checks{height:22px;background:
+  conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/22px 22px;position:relative}
+
+/* ---------- Category tabs ---------- */
+nav{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:2px solid var(--cream-2);
+  display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px;
+  background:#fff;border:2px solid var(--cream-2);min-height:44px;display:flex;align-items:center;gap:6px}
+nav a.on{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ---------- Menu ---------- */
+main{max-width:640px;margin:0 auto;padding:8px 14px calc(120px + var(--safe-b))}
+.sample{font-size:13px;color:#7a5a45;text-align:center;margin:10px 0 0}
+section{scroll-margin-top:72px;padding-top:18px}
+h2{display:flex;align-items:center;gap:10px;font-size:24px;line-height:1.1;margin:0 0 10px;color:var(--red-dk)}
+h2 .ic{width:40px;height:40px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
+h2 .ic svg{width:24px;height:24px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;
+  border-radius:16px;padding:14px 14px 14px 16px;margin-bottom:10px;box-shadow:0 1px 0 var(--cream-2),0 2px 8px rgba(80,40,20,.06);
+  border:2px solid transparent;transition:border-color .15s}
+.item.picked{border-color:var(--red)}
+.item h3{margin:0;font-size:17px;line-height:1.25}
+.item p{margin:3px 0 0;font-size:14px;color:#6b5446}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:50%;border:0;font-size:24px;font-weight:700;line-height:1;display:grid;place-items:center}
+.qty .add{background:var(--red);color:#fff}
+.qty .sub{background:var(--cream-2);color:var(--ink)}
+.qty b{min-width:22px;text-align:center;font-size:18px}
+.qty .sub,.qty b{display:none}
+.picked .qty .sub,.picked .qty b{display:grid}
+.closed-body .qty{opacity:.35;pointer-events:none}
+
+/* ---------- Closed banner ---------- */
+.closed-card{background:var(--ink);color:#fff;border-radius:18px;padding:18px;margin:16px 0 4px;text-align:center}
+.closed-card strong{display:block;font:400 30px/1.1 Pacifico,cursive;color:#ff6b80;text-shadow:0 0 12px #ff2a4a;margin-bottom:6px}
+.closed-card p{margin:0;font-size:15px;color:#f0e3d6}
+
+/* ---------- Bottom bar ---------- */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 14px calc(10px + var(--safe-b));
+  background:linear-gradient(transparent,var(--cream) 30%);transform:translateY(130%);transition:transform .25s}
+.bar.show{transform:none}
+.bigbtn{width:100%;max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  min-height:58px;padding:0 20px;border:0;border-radius:18px;background:var(--red);color:#fff;font-weight:800;font-size:18px;
+  box-shadow:0 8px 20px rgba(179,18,43,.35)}
+.bigbtn .pill{background:#fff;color:var(--red);border-radius:999px;padding:3px 12px;font-size:16px}
+.bigbtn.green{background:var(--mint);box-shadow:0 8px 20px rgba(47,143,107,.35);justify-content:center}
+.bigbtn:focus-visible,.qty button:focus-visible,nav a:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- Sheet ---------- */
+.sheet{position:fixed;inset:0;z-index:20;display:none}
+.sheet.show{display:block}
+.scrim{position:absolute;inset:0;background:rgba(30,10,5,.5)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--cream);
+  border-radius:24px 24px 0 0;padding:10px 18px calc(18px + var(--safe-b));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:44px;height:5px;border-radius:3px;background:#d8c3a4;margin:0 auto 12px}
+.ticket{background:#fff;border-radius:6px;padding:16px 16px 12px;position:relative;margin:4px 0 14px;
+  box-shadow:0 2px 10px rgba(80,40,20,.1);font-variant-numeric:tabular-nums}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;
+  background:radial-gradient(circle at 10px -2px,transparent 9px,#fff 10px) 0 0/20px 10px repeat-x}
+.ticket h3{margin:0 0 8px;font-size:15px;letter-spacing:.06em;color:var(--red-dk);text-align:center}
+.ticket ul{list-style:none;margin:0;padding:0}
+.ticket li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed #e7d6bd;font-size:16px}
+.ticket li:last-child{border:0}
+.ticket li b{min-width:28px;color:var(--red)}
+label{display:block;font-weight:700;margin:18px 0 6px}
+textarea{width:100%;min-height:76px;font:16px/1.4 Rubik,sans-serif;border:2px solid var(--cream-2);border-radius:14px;padding:12px;background:#fff;color:var(--ink);resize:vertical}
+textarea:focus{outline:none;border-color:var(--red)}
+.hint{font-size:14px;color:#6b5446;margin:10px 0 14px;text-align:center}
+.links{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:12px}
+.link{background:none;border:0;color:var(--red-dk);font-weight:700;text-decoration:underline;padding:10px 4px;min-height:44px}
+.done{text-align:center;padding:8px 0 4px}
+.done .bell{width:84px;height:84px;margin:6px auto 8px}
+.done h2{justify-content:center;font:400 34px/1.1 Pacifico,cursive;color:var(--red)}
+.done p{margin:6px 0 16px;color:#6b5446}
+
+footer{text-align:center;font-size:13px;color:#8a6c58;padding:10px 0 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sign" aria-label="Papa B's North Pole Diner">
+    <div class="papa">Papa B's</div>
+    <div class="np">NORTH POLE DINER</div>
+  </div>
+  <div><div class="status" id="status"><span class="dot"></span><span id="statusText">Checking the kitchen…</span></div></div>
+  <div class="checks"></div>
+</header>
+
+<nav id="tabs" aria-label="Menu sections"></nav>
+
+<main id="main">
+  <div id="closedCard"></div>
+  <div id="menu"></div>
+  <footer>Made with love at the North Pole (and Papa B's kitchen)</footer>
+</main>
+
+<div class="bar" id="bar"><button class="bigbtn" id="review" type="button"><span>Review my order</span><span class="pill" id="count">0</span></button></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="scrim" id="scrim"></div>
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+/* =====================================================================
+   THE MENU  —  edit this list. cat must be one of: drinks, apps, mains, desserts
+   ===================================================================== */
+const SAMPLE_MENU = true;   // set to false once the real menu is in
+const MENU = [
+  {cat:"drinks",   name:"Hot cocoa",               desc:"Topped with mini marshmallows"},
+  {cat:"drinks",   name:"Zero-sugar soda",         desc:"Ask for your flavor in the notes"},
+  {cat:"drinks",   name:"Ice-cold beer",           desc:"Straight from the North Pole fridge"},
+  {cat:"drinks",   name:"Protein shake",           desc:"Chocolate or vanilla"},
+  {cat:"apps",     name:"Mozzarella sticks",       desc:"With warm marinara for dipping"},
+  {cat:"apps",     name:"Pigs in a blanket",       desc:"Mini sausages in flaky pastry"},
+  {cat:"apps",     name:"Loaded nachos",           desc:"Cheese, jalapeños, the works"},
+  {cat:"mains",    name:"Pepperoni pizza",         desc:"Hot, crispy and cheesy"},
+  {cat:"mains",    name:"Chicken pot pie",         desc:"Creamy filling, golden crust"},
+  {cat:"mains",    name:"Mac & cheese",            desc:"Extra creamy, extra cozy"},
+  {cat:"desserts", name:"Peppermint brownie",      desc:"Fudgy with a candy cane crunch"},
+  {cat:"desserts", name:"Ice cream sundae",        desc:"Chocolate sauce and a cherry"},
+  {cat:"desserts", name:"Christmas cookies",       desc:"A plate of holiday favorites"},
+];
+
+const PHONE = "+13852050988";   // Papa B's Google Voice
+
+/* ===================================================================== */
+{
+const CATS = [
+  {id:"drinks",   label:"Drinks",     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 2.5c-.8 1 .8 2 0 3.2M12 2.5c-.8 1 .8 2 0 3.2"/></svg>'},
+  {id:"apps",     label:"Appetizers", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14l-2 9H7z"/><path d="M8 11 7 4M11 11V3M14 11l1-7M17 11l1.5-5"/></svg>'},
+  {id:"mains",    label:"Mains",      icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="M12 8V6M10.5 6h3"/></svg>'},
+  {id:"desserts", label:"Desserts",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12l-2 9H8z"/><path d="M5 12a7 4.5 0 0 1 14 0"/><circle cx="12" cy="5" r="1.6"/></svg>'},
+];
+const BELL = '<svg viewBox="0 0 84 84" class="bell"><circle cx="42" cy="42" r="40" fill="#b3122b"/><path d="M22 56h40l-4-6V38a16 16 0 0 0-32 0v12z" fill="#fff5e4"/><circle cx="42" cy="60" r="5" fill="#f2b632"/><path d="M38 22a4 4 0 0 1 8 0" stroke="#fff5e4" stroke-width="3" fill="none"/></svg>';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qty = MENU.map(() => 0);
+
+/* ----- Open / closed: the link carries ?till=YYYYMMDD-HHMM (local time) ----- */
+function closingTime(){
+  const m = new URLSearchParams(location.search).get("till")?.match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})$/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]);
+}
+const fmtTime = d => d.toLocaleTimeString([], {hour:"numeric", minute: d.getMinutes() ? "2-digit" : undefined});
+let isOpen = false;
+function checkOpen(){
+  const till = closingTime(), now = new Date();
+  // open if the closing time is in the future and within 24 hours
+  isOpen = !!till && till > now && (till - now) < 864e5;
+  const st = $("status");
+  st.className = "status " + (isOpen ? "open" : "closed");
+  $("statusText").textContent = isOpen ? "Open now · kitchen closes at " + fmtTime(till) : "Kitchen's closed";
+  document.body.classList.toggle("closed-body", !isOpen);
+  $("closedCard").innerHTML = isOpen ? "" :
+    '<div class="closed-card"><strong>Closed</strong><p>The elves are resting. Watch for Papa B’s text, he’ll send a fresh link when the diner opens.</p></div>';
+  if (!isOpen) { qty.fill(0); refresh(); closeSheet(); }
+}
+
+/* ----- Render menu ----- */
+function render(){
+  $("tabs").innerHTML = CATS.filter(c => MENU.some(m => m.cat === c.id))
+    .map(c => `<a href="#${c.id}" data-c="${c.id}">${c.label}</a>`).join("");
+  $("menu").innerHTML = (SAMPLE_MENU ? '<p class="sample">Sample menu for now. Papa B is out shopping!</p>' : '') +
+    CATS.map(c => {
+      const rows = MENU.map((m,i) => [m,i]).filter(([m]) => m.cat === c.id);
+      if (!rows.length) return "";
+      return `<section id="${c.id}"><h2><span class="ic">${c.icon}</span>${c.label}</h2>` +
+        rows.map(([m,i]) => `<div class="item" id="it${i}">
+          <div><h3>${esc(m.name)}</h3>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}</div>
+          <div class="qty"><button class="sub" data-i="${i}" data-d="-1" aria-label="One less ${esc(m.name)}">−</button><b id="q${i}">0</b><button class="add" data-i="${i}" data-d="1" aria-label="Add ${esc(m.name)}">+</button></div>
+        </div>`).join("") + `</section>`;
+    }).join("");
+}
+
+function refresh(){
+  let total = 0;
+  qty.forEach((q,i) => {
+    total += q;
+    const el = $("it"+i); if (!el) return;
+    el.classList.toggle("picked", q > 0);
+    $("q"+i).textContent = q;
+  });
+  $("count").textContent = total;
+  $("bar").classList.toggle("show", total > 0 && isOpen);
+}
+
+/* ----- Order text ----- */
+function orderText(note){
+  const lines = MENU.map((m,i) => qty[i] ? `${qty[i]} × ${m.name}` : null).filter(Boolean);
+  let t = "🎄 NORTH POLE DINER ORDER 🎄\n" + lines.join("\n");
+  if (note.trim()) t += "\nNote: " + note.trim();
+  return t;
+}
+function smsHref(text){
+  // "?&body=" works on both iPhone and Android
+  return "sms:" + PHONE + "?&body=" + encodeURIComponent(text);
+}
+
+/* ----- Sheet ----- */
+let note = "";
+function openReview(){
+  const items = MENU.map((m,i) => qty[i] ? `<li><b>${qty[i]}×</b><span>${esc(m.name)}</span></li>` : "").join("");
+  $("panel").innerHTML = `<div class="grab"></div>
+    <div class="ticket"><h3 id="sheetTitle">YOUR ORDER</h3><ul>${items}</ul></div>
+    <label for="note">Anything else? Who's it for?</label>
+    <textarea id="note" placeholder="e.g. Diet soda, cherry. This one's for Nixie!">${esc(note)}</textarea>
+    <p class="hint">Tapping below opens your Messages app with the order filled in. Just hit send.</p>
+    <a class="bigbtn green" id="send" href="#">Text my order to Papa B</a>
+    <div class="links"><button class="link" id="back" type="button">Keep browsing</button><button class="link" id="copy" type="button">Copy order instead</button></div>`;
+  $("sheet").classList.add("show");
+  $("note").addEventListener("input", e => { note = e.target.value; });
+  $("send").addEventListener("click", e => {
+    e.currentTarget.href = smsHref(orderText(note));
+    setTimeout(showDone, 600);   // let Messages open first
+  });
+  $("back").addEventListener("click", closeSheet);
+  $("copy").addEventListener("click", async e => {
+    const btn = e.currentTarget;
+    try { await navigator.clipboard.writeText(orderText(note)); btn.textContent = "Copied! Paste it in a text to Papa B"; }
+    catch { btn.textContent = "Couldn't copy, sorry"; }
+  });
+}
+function showDone(){
+  $("panel").innerHTML = `<div class="grab"></div><div class="done">${BELL}
+    <h2>Order's in!</h2>
+    <p>Once you hit send, Papa B gets it and will text you when it's up.</p>
+    <button class="bigbtn" id="again" type="button" style="justify-content:center">Start a new order</button>
+    <div class="links"><button class="link" id="resend" type="button">Didn't send? Go back</button></div></div>`;
+  $("again").addEventListener("click", () => { qty.fill(0); note = ""; refresh(); closeSheet(); scrollTo({top:0, behavior:"smooth"}); });
+  $("resend").addEventListener("click", openReview);
+}
+function closeSheet(){ $("sheet").classList.remove("show"); }
+
+/* ----- Events ----- */
+$("menu").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]"); if (!b || !isOpen) return;
+  const i = +b.dataset.i;
+  qty[i] = Math.max(0, Math.min(20, qty[i] + +b.dataset.d));
+  refresh();
+});
+$("review").addEventListener("click", openReview);
+$("scrim").addEventListener("click", closeSheet);
+addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+// highlight the tab for the section on screen
+const spy = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.c === en.target.id));
+}), {rootMargin:"-80px 0px -60% 0px"});
+
+render();
+document.querySelectorAll("section").forEach(s => spy.observe(s));
+checkOpen();
+refresh();
+setInterval(checkOpen, 30000);
+}
+</script>
+</body>
+</html>
