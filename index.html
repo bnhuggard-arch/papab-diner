@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b3122b">
+<meta name="theme-color" content="#071330">
 <meta name="robots" content="noindex, nofollow">
 <title>Papa B's North Pole Diner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -141,11 +141,52 @@ textarea:focus{outline:none;border-color:var(--red)}
 .orderup .bigbtn{background:#fff;color:var(--red);justify-content:center;max-width:320px}
 footer{text-align:center;font-size:13px;color:#8a6c58;padding:10px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- Snowy Night look ---------- */
+.checks{margin:0 -16px}
+.bigbtn{text-decoration:none}
+:root{--cream:#0e1d40;--cream-2:#24386a}
+html,body{background:#0e1d40;color:#eef3ff}
+header{background:linear-gradient(#071330,#16306b);padding-bottom:0}
+header::before{opacity:.9}
+.lights{position:relative;display:flex;justify-content:space-between;padding:0 6px;margin:-8px -16px 18px;height:30px;
+ background:radial-gradient(ellipse 60% 18px at 50% -6px,transparent 96%,#2b3b55 97% 100%,transparent 101%) 0 0/60px 30px repeat-x}
+.lights i{width:10px;height:15px;border-radius:50% 50% 45% 45%;margin-top:9px;animation:tw 1.6s infinite alternate}
+.lights i:nth-child(4n+1){background:#ff4d5e;box-shadow:0 0 10px #ff4d5e}
+.lights i:nth-child(4n+2){background:#ffd23f;box-shadow:0 0 10px #ffd23f;animation-delay:.4s}
+.lights i:nth-child(4n+3){background:#3ddc84;box-shadow:0 0 10px #3ddc84;animation-delay:.8s}
+.lights i:nth-child(4n){background:#5ab0ff;box-shadow:0 0 10px #5ab0ff;animation-delay:1.2s}
+@keyframes tw{to{opacity:.45}}
+.sign{background:#0b1a3d;border-color:#cfe3ff;box-shadow:0 0 0 3px #0b1a3d,0 0 0 6px #cfe3ff,0 0 30px rgba(140,190,255,.35)}
+.sign .np{color:#cfe3ff}
+.checks{height:40px;background:radial-gradient(ellipse 34px 18px at 50% 100%,#f2f7ff 97%,transparent 100%) 0 0/48px 40px repeat-x,radial-gradient(ellipse 46px 26px at 50% 100%,#fff 97%,transparent 100%) 24px 0/72px 40px repeat-x,linear-gradient(transparent 30px,#fff 30px)}
+nav{background:#0e1d40;border-bottom-color:#24386a}
+nav a{background:#16295a;border-color:#24386a;color:#eef3ff}
+nav a.on{background:#e0364d;border-color:#e0364d}
+.sample{color:#9fb3e0}
+h2{color:#fff}
+h2 .ic{background:#e0364d;box-shadow:0 0 14px rgba(224,54,77,.6)}
+.item{background:#fff;color:#1a2440;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.35)}
+.item p{color:#56617d}
+.opt{border-top-color:#dbe4f5}
+.qty .add{background:#e0364d}
+.qty .sub{background:#dbe4f5}
+footer{color:#9fb3e0}
+.bar{background:linear-gradient(transparent,#0e1d40 30%)}
+.closed-card{background:#16295a}
+
+.panel{background:#f4f7ff;color:#1a2440}
+.panel label{color:#1a2440}
+.hint,.done p{color:#56617d}
+.link{color:#c4223a}
+.ticket h3{color:#c4223a}
+textarea{border-color:#dbe4f5}
+.done h2{color:#c4223a}
 </style>
 </head>
 <body>
 
 <header>
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="sign" aria-label="Papa B's North Pole Diner">
     <div class="papa">Papa B's</div>
     <div class="np">NORTH POLE DINER</div>
