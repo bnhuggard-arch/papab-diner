@@ -122,6 +122,19 @@ textarea:focus{outline:none;border-color:var(--red)}
 .done h2{justify-content:center;font:400 34px/1.1 Pacifico,cursive;color:var(--red)}
 .done p{margin:6px 0 16px;color:#6b5446}
 
+.tracker{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:15;display:none;
+  align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 16px;min-height:44px;font-weight:700;font-size:15px;
+  background:var(--ink);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
+.tracker.show{display:flex}
+.tracker.armed{background:var(--mint)}
+.orderup{position:fixed;inset:0;z-index:40;display:none;place-items:center;text-align:center;padding:24px;
+  background:radial-gradient(circle at 50% 35%,#d81e3a,var(--red-dk) 70%);color:#fff}
+.orderup.show{display:grid}
+.orderup .bell{width:140px;height:140px;margin:0 auto 10px;animation:ring .5s ease-in-out 6}
+@keyframes ring{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+.orderup h2{justify-content:center;font:400 clamp(48px,15vw,72px)/1 Pacifico,cursive;color:#fff;text-shadow:0 0 18px #ff5a74;margin:0 0 12px}
+.orderup p{font-size:20px;font-weight:700;max-width:22em;margin:0 auto 26px}
+.orderup .bigbtn{background:#fff;color:var(--red);justify-content:center;max-width:320px}
 footer{text-align:center;font-size:13px;color:#8a6c58;padding:10px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -146,6 +159,13 @@ footer{text-align:center;font-size:13px;color:#8a6c58;padding:10px 0 0}
 </main>
 
 <div class="bar" id="bar"><button class="bigbtn" id="review" type="button"><span>Review my order</span><span class="pill" id="count">0</span></button></div>
+
+<button class="tracker" id="tracker" type="button"></button>
+<div class="orderup" id="orderup" role="alertdialog" aria-live="assertive" aria-labelledby="ouTitle"><div>
+  <svg viewBox="0 0 84 84" class="bell"><circle cx="42" cy="42" r="40" fill="#fff5e4"/><path d="M22 56h40l-4-6V38a16 16 0 0 0-32 0v12z" fill="#b3122b"/><circle cx="42" cy="60" r="5" fill="#f2b632"/><path d="M38 22a4 4 0 0 1 8 0" stroke="#b3122b" stroke-width="3" fill="none"/></svg>
+  <h2 id="ouTitle">Order up!</h2><p id="ouMsg"></p>
+  <button class="bigbtn" id="ouOk" type="button">On my way!</button>
+</div></div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="scrim" id="scrim"></div>
@@ -243,6 +263,7 @@ function orderText(note){
   const lines = MENU.map((m,i) => qty[i] ? `${qty[i]} × ${m.name}` : null).filter(Boolean);
   let t = "🎄 NORTH POLE DINER ORDER 🎄\n" + lines.join("\n");
   if (note.trim()) t += "\nNote: " + note.trim();
+  t += "\n\n🔔 Tap when it's up: " + new URL("up.html#" + code, location.href).href;
   return t;
 }
 function smsHref(text){
@@ -251,8 +272,10 @@ function smsHref(text){
 }
 
 /* ----- Sheet ----- */
-let note = "";
+let note = "", code = null;
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 function openReview(){
+  if (!code) code = newCode();
   const items = MENU.map((m,i) => qty[i] ? `<li><b>${qty[i]}×</b><span>${esc(m.name)}</span></li>` : "").join("");
   $("panel").innerHTML = `<div class="grab"></div>
     <div class="ticket"><h3 id="sheetTitle">YOUR ORDER</h3><ul>${items}</ul></div>
@@ -265,25 +288,113 @@ function openReview(){
   $("note").addEventListener("input", e => { note = e.target.value; });
   $("send").addEventListener("click", e => {
     e.currentTarget.href = smsHref(orderText(note));
+    addPending();
     setTimeout(showDone, 600);   // let Messages open first
   });
   $("back").addEventListener("click", closeSheet);
   $("copy").addEventListener("click", async e => {
     const btn = e.currentTarget;
-    try { await navigator.clipboard.writeText(orderText(note)); btn.textContent = "Copied! Paste it in a text to Papa B"; }
+    try { await navigator.clipboard.writeText(orderText(note)); addPending(); btn.textContent = "Copied! Paste it in a text to Papa B"; }
     catch { btn.textContent = "Couldn't copy, sorry"; }
   });
 }
 function showDone(){
   $("panel").innerHTML = `<div class="grab"></div><div class="done">${BELL}
     <h2>Order's in!</h2>
-    <p>Once you hit send, Papa B gets it and will text you when it's up.</p>
-    <button class="bigbtn" id="again" type="button" style="justify-content:center">Start a new order</button>
+    <p>Once you hit send, Papa B gets it. Tap the bell and keep this page open, and we'll ring you when your food is up.</p>
+    <button class="bigbtn green" id="arm" type="button">🔔 Ring me when it's up</button>
+    <div class="links"><button class="link" id="again" type="button">Start a new order</button></div>
     <div class="links"><button class="link" id="resend" type="button">Didn't send? Go back</button></div></div>`;
-  $("again").addEventListener("click", () => { qty.fill(0); note = ""; refresh(); closeSheet(); scrollTo({top:0, behavior:"smooth"}); });
+  const reset = () => { qty.fill(0); note = ""; code = null; refresh(); closeSheet(); scrollTo({top:0, behavior:"smooth"}); };
+  $("again").addEventListener("click", reset);
+  $("arm").addEventListener("click", () => { arm(); reset(); });
   $("resend").addEventListener("click", openReview);
 }
 function closeSheet(){ $("sheet").classList.remove("show"); }
+
+/* ----- Order up! (rings this page when Papa B taps the link in the order text) ----- */
+const KEY = "pbd_pending", RELAY = "https://ntfy.sh/";
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } },
+  set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} }
+};
+let pending = store.get().filter(p => Date.now() - p.at < 6 * 36e5 && /^[a-z0-9]{10}$/.test(p.code));
+const sources = {};
+let audio = null;
+
+function addPending(){
+  if (pending.some(p => p.code === code)) return;
+  const items = MENU.filter((m,i) => qty[i]).map(m => m.name);
+  pending.push({code, at: Date.now(), items});
+  store.set(pending); listen(); drawTracker();
+}
+function arm(){
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    tone(0, 1200, .001, .05);   // silent tap unlocks sound on iPhone
+  } catch {}
+  drawTracker();
+}
+const armed = () => audio && audio.state === "running";
+function drawTracker(){
+  const t = $("tracker");
+  t.classList.toggle("show", pending.length > 0);
+  t.classList.toggle("armed", !!armed());
+  t.textContent = armed() ? "🔔 Bell's on · waiting for your order" : "🔕 Tap to turn on the order-up bell";
+}
+function listen(){
+  pending.forEach(p => {
+    if (sources[p.code]) return;
+    try {
+      const es = new EventSource(RELAY + "papab-diner-" + p.code + "/sse?since=" + Math.floor(p.at / 1000));
+      es.onmessage = ev => { let d = {}; try { d = JSON.parse(ev.data); } catch {} if (d.event === "message") orderUp(p.code); };
+      sources[p.code] = es;
+    } catch {}
+  });
+}
+function stopListening(c){ sources[c]?.close(); delete sources[c]; }
+
+function tone(when, freq, gain, len){
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + when;
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + .05);
+}
+function bell(){
+  if (!audio) return;
+  try {
+    audio.resume();
+    // two counter-bell dings, then a little jingle
+    [0, .32].forEach(w => { tone(w, 2093, .35, 1.4); tone(w, 5370, .08, .5); tone(w, 1046, .12, 1); });
+    [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(.9 + i * .14, f, .22, .35));
+  } catch {}
+}
+const LINES = [
+  i => `Your ${i} is hot off the North Pole grill!`,
+  i => `The elves just plated your ${i}. Come and get it!`,
+  i => `Ding ding! One ${i}, extra merry, at the counter!`,
+  i => `Santa taste-tested your ${i} (just a little). It's ready!`,
+  i => `Rudolph is guiding your ${i} to the pickup window!`,
+];
+function orderUp(c){
+  const p = pending.find(x => x.code === c); if (!p) return;
+  pending = pending.filter(x => x.code !== c); store.set(pending); stopListening(c);
+  const item = p.items.length > 1 ? "order" : (p.items[0] || "order");
+  $("ouMsg").textContent = LINES[Math.floor(Math.random() * LINES.length)](item);
+  $("orderup").classList.add("show");
+  bell();
+  navigator.vibrate?.([200, 100, 200]);
+  drawTracker();
+}
+$("ouOk").addEventListener("click", () => $("orderup").classList.remove("show"));
+$("tracker").addEventListener("click", () => { arm(); bell(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  audio?.resume?.();
+  Object.keys(sources).forEach(stopListening); listen();   // reconnect; "since" catches anything missed
+  drawTracker();
+});
 
 /* ----- Events ----- */
 $("menu").addEventListener("click", e => {
@@ -305,6 +416,7 @@ render();
 document.querySelectorAll("section").forEach(s => spy.observe(s));
 checkOpen();
 refresh();
+listen(); drawTracker();
 setInterval(checkOpen, 30000);
 }
 </script>
