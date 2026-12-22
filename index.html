@@ -76,6 +76,10 @@ h2 .ic svg{width:24px;height:24px}
 .qty b{min-width:22px;text-align:center;font-size:18px}
 .qty .sub,.qty b{display:none}
 .picked .qty .sub,.picked .qty b{display:grid}
+.item.group{display:block;padding-bottom:6px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border-top:1px dashed #ecdcc3;margin-top:10px;padding-top:8px;font-weight:500}
+.opt.picked{color:var(--red-dk);font-weight:700}
+.picked .qty .sub,.picked .qty b{display:grid}
 .closed-body .qty{opacity:.35;pointer-events:none}
 
 /* ---------- Closed banner ---------- */
@@ -154,34 +158,55 @@ footer{text-align:center;font-size:13px;color:#8a6c58;padding:10px 0 0}
 
 <script>
 /* =====================================================================
-   THE MENU  —  edit this list. cat must be one of: drinks, apps, mains, desserts
+   THE MENU  —  edit this list. cat: apps, mains, desserts, hot, beer
+   choices: optional list; each choice gets its own + button
    ===================================================================== */
-const SAMPLE_MENU = true;   // set to false once the real menu is in
-const MENU = [
-  {cat:"drinks",   name:"Hot cocoa",               desc:"Topped with mini marshmallows"},
-  {cat:"drinks",   name:"Zero-sugar soda",         desc:"Ask for your flavor in the notes"},
-  {cat:"drinks",   name:"Ice-cold beer",           desc:"Straight from the North Pole fridge"},
-  {cat:"drinks",   name:"Protein shake",           desc:"Chocolate or vanilla"},
-  {cat:"apps",     name:"Mozzarella sticks",       desc:"With warm marinara for dipping"},
-  {cat:"apps",     name:"Pigs in a blanket",       desc:"Mini sausages in flaky pastry"},
-  {cat:"apps",     name:"Loaded nachos",           desc:"Cheese, jalapeños, the works"},
-  {cat:"mains",    name:"Pepperoni pizza",         desc:"Hot, crispy and cheesy"},
-  {cat:"mains",    name:"Chicken pot pie",         desc:"Creamy filling, golden crust"},
-  {cat:"mains",    name:"Mac & cheese",            desc:"Extra creamy, extra cozy"},
-  {cat:"desserts", name:"Peppermint brownie",      desc:"Fudgy with a candy cane crunch"},
-  {cat:"desserts", name:"Ice cream sundae",        desc:"Chocolate sauce and a cherry"},
-  {cat:"desserts", name:"Christmas cookies",       desc:"A plate of holiday favorites"},
+const SAMPLE_MENU = false;
+const MENU_SRC = [
+  {cat:"apps", name:"Mozzarella Sticks", desc:"With warm marinara"},
+  {cat:"apps", name:"Pretzel Dogs", desc:"With mustard"},
+  {cat:"apps", name:"Burrata Plate", desc:"Tomatoes, basil, balsamic, pesto, red pepper hummus, feta and olive mix, crackers and toasted bread",
+     choices:["Classic (vegetarian)","With prosciutto"]},
+  {cat:"apps", name:"Chips & Salsa", desc:"Pick your salsa", choices:["Medium","Mild hatch","Cranberry apple"]},
+  {cat:"apps", name:"Add Queso", desc:"Warm queso for your chips"},
+  {cat:"apps", name:"Prawn Dumplings", desc:""},
+  {cat:"mains", name:"Pizza", desc:"Balsamic glaze and red pepper flakes on the side if you'd like",
+     choices:["Margherita","Four Cheese","Six Cheese Thin Crust","Sausage & Pepperoni"]},
+  {cat:"mains", name:"Wagyu Sliders", desc:"On pretzel buns"},
+  {cat:"mains", name:"Patty Melt", desc:"With Swiss"},
+  {cat:"mains", name:"Grilled Cheese", desc:"Golden and gooey", choices:["Cheddar","Vegan cheddar"]},
+  {cat:"mains", name:"Chicken & Waffles", desc:"Gluten-free tenders with maple syrup"},
+  {cat:"desserts", name:"Lemon Coconut Cake", desc:"Vegan and gluten free"},
+  {cat:"desserts", name:"Biscoff Mousse Cup", desc:""},
+  {cat:"desserts", name:"Tiramisu Cake", desc:""},
+  {cat:"desserts", name:"Turtle Cheesecake", desc:""},
+  {cat:"desserts", name:"Ice Cream", desc:""},
+  {cat:"desserts", name:"Lemon Macarons", desc:""},
+  {cat:"desserts", name:"Crinkle Cookies", desc:"", choices:["Cocoa","Lemon"]},
+  {cat:"hot", name:"Hot Cocoa", desc:"Stirred with a peppermint marshmallow cocoa spoon"},
+  {cat:"hot", name:"Christmas Tea", desc:""},
+  {cat:"beer", name:"Coors Banquet", desc:""},
+  {cat:"beer", name:"Jungle Juice Sour", desc:""},
+  {cat:"beer", name:"Ferda Imperial Double IPA", desc:""},
+  {cat:"beer", name:"Radeberger Pilsner", desc:""},
+  {cat:"beer", name:"Stella Artois", desc:""},
+  {cat:"beer", name:"Sapporo Black", desc:""},
 ];
+// one orderable line per item or per choice
+const MENU = MENU_SRC.flatMap((m,g) => m.choices
+  ? m.choices.map(c => ({cat:m.cat, g, label:c, name:`${m.name} (${c})`}))
+  : [{cat:m.cat, g, name:m.name}]);
 
 const PHONE = "+13852050988";   // Papa B's Google Voice
 
 /* ===================================================================== */
 {
 const CATS = [
-  {id:"drinks",   label:"Drinks",     icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 2.5c-.8 1 .8 2 0 3.2M12 2.5c-.8 1 .8 2 0 3.2"/></svg>'},
   {id:"apps",     label:"Appetizers", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14l-2 9H7z"/><path d="M8 11 7 4M11 11V3M14 11l1-7M17 11l1.5-5"/></svg>'},
   {id:"mains",    label:"Mains",      icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="M12 8V6M10.5 6h3"/></svg>'},
   {id:"desserts", label:"Desserts",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12l-2 9H8z"/><path d="M5 12a7 4.5 0 0 1 14 0"/><circle cx="12" cy="5" r="1.6"/></svg>'},
+  {id:"hot",      label:"Hot Drinks", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 2.5c-.8 1 .8 2 0 3.2M12 2.5c-.8 1 .8 2 0 3.2"/></svg>'},
+  {id:"beer",     label:"Beer",       icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h9v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M15 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M6 8a2.5 2.5 0 0 1 2-4 3 3 0 0 1 5 0 2.5 2.5 0 0 1 2 4"/></svg>'},
 ];
 const BELL = '<svg viewBox="0 0 84 84" class="bell"><circle cx="42" cy="42" r="40" fill="#b3122b"/><path d="M22 56h40l-4-6V38a16 16 0 0 0-32 0v12z" fill="#fff5e4"/><circle cx="42" cy="60" r="5" fill="#f2b632"/><path d="M38 22a4 4 0 0 1 8 0" stroke="#fff5e4" stroke-width="3" fill="none"/></svg>';
 
@@ -216,13 +241,17 @@ function render(){
     .map(c => `<a href="#${c.id}" data-c="${c.id}">${c.label}</a>`).join("");
   $("menu").innerHTML = (SAMPLE_MENU ? '<p class="sample">Sample menu for now. Papa B is out shopping!</p>' : '') +
     CATS.map(c => {
-      const rows = MENU.map((m,i) => [m,i]).filter(([m]) => m.cat === c.id);
-      if (!rows.length) return "";
+      const groups = MENU_SRC.map((m,g) => [m,g]).filter(([m]) => m.cat === c.id);
+      if (!groups.length) return "";
+      const ctl = i => `<div class="qty"><button class="sub" data-i="${i}" data-d="-1" aria-label="One less ${esc(MENU[i].name)}">−</button><b id="q${i}">0</b><button class="add" data-i="${i}" data-d="1" aria-label="Add ${esc(MENU[i].name)}">+</button></div>`;
       return `<section id="${c.id}"><h2><span class="ic">${c.icon}</span>${c.label}</h2>` +
-        rows.map(([m,i]) => `<div class="item" id="it${i}">
-          <div><h3>${esc(m.name)}</h3>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}</div>
-          <div class="qty"><button class="sub" data-i="${i}" data-d="-1" aria-label="One less ${esc(m.name)}">−</button><b id="q${i}">0</b><button class="add" data-i="${i}" data-d="1" aria-label="Add ${esc(m.name)}">+</button></div>
-        </div>`).join("") + `</section>`;
+        groups.map(([m,g]) => {
+          const lines = MENU.map((x,i) => [x,i]).filter(([x]) => x.g === g);
+          const head = `<div><h3>${esc(m.name)}</h3>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}</div>`;
+          if (!m.choices) return `<div class="item" id="it${lines[0][1]}">${head}${ctl(lines[0][1])}</div>`;
+          return `<div class="item group">${head}` +
+            lines.map(([x,i]) => `<div class="opt" id="it${i}"><span>${esc(x.label)}</span>${ctl(i)}</div>`).join("") + `</div>`;
+        }).join("") + `</section>`;
     }).join("");
 }
 
