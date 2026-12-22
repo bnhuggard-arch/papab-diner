@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7d0b1d">
+<meta name="robots" content="noindex, nofollow">
+<title>Order up!</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Rubik:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3122b;--red-dk:#7d0b1d;--cream:#fff5e4;--mint:#2f8f6b;--gold:#f2b632}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;
+  background:radial-gradient(circle at 50% 35%,#d81e3a,var(--red-dk) 70%);color:#fff;font:16px/1.45 Rubik,system-ui,sans-serif}
+h1{font:400 44px/1.1 Pacifico,cursive;margin:0 0 6px;text-shadow:0 0 16px #ff5a74}
+p{margin:0 0 26px;font-size:17px;color:#ffe3e7}
+button{width:min(320px,100%);aspect-ratio:1;border-radius:50%;border:8px solid var(--cream);background:var(--gold);color:var(--red-dk);
+  font:800 30px Rubik,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.35);cursor:pointer}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.7}
+button.sent{background:var(--mint);color:#fff}
+button:focus-visible{outline:4px solid #fff;outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Papa B's kitchen</h1>
+  <p id="hint">Food ready? Ring the bell and their diner page lights up.</p>
+  <button id="ring" type="button">🔔<br>ORDER UP!</button>
+</main>
+<script>
+{
+const code = location.hash.slice(1);
+const btn = document.getElementById("ring"), hint = document.getElementById("hint");
+const ok = /^[a-z0-9]{10}$/.test(code);
+if (!ok) { btn.disabled = true; hint.textContent = "This link is missing its order code. Open it from the order text."; }
+
+function ding(){
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .3].forEach(w => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + w;
+      o.frequency.value = 2093; g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.2);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + 1.3);
+    });
+  } catch {}
+}
+btn.addEventListener("click", async () => {
+  if (!ok) return;
+  btn.disabled = true; ding();
+  try {
+    const r = await fetch("https://ntfy.sh/papab-diner-" + code, {method: "POST", body: "order up"});
+    if (!r.ok) throw 0;
+    btn.classList.add("sent"); btn.innerHTML = "✓<br>RUNG!";
+    hint.textContent = "Bell sent! If their diner page is open, it's ringing now. A quick text back never hurts.";
+  } catch {
+    btn.disabled = false;
+    hint.textContent = "Couldn't reach the bell. Check your connection and tap again, or just text them.";
+  }
+});
+}
+</script>
+</body>
+</html>
