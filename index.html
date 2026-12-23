@@ -258,6 +258,7 @@ const MENU = MENU_SRC.flatMap((m,g) => m.choices
   ? m.choices.map(c => ({cat:m.cat, g, label:c, name:`${m.name} (${c})`}))
   : [{cat:m.cat, g, name:m.name}]);
 
+const ALWAYS_OPEN = true;   // false = only open with a ?till= link from open.html
 const PHONE = "+13852050988";   // Papa B's Google Voice
 
 /* ===================================================================== */
@@ -286,10 +287,10 @@ let isOpen = false;
 function checkOpen(){
   const till = closingTime(), now = new Date();
   // open if the closing time is in the future and within 24 hours
-  isOpen = !!till && till > now && (till - now) < 864e5;
+  isOpen = ALWAYS_OPEN || (!!till && till > now && (till - now) < 864e5);
   const st = $("status");
   st.className = "status " + (isOpen ? "open" : "closed");
-  $("statusText").textContent = isOpen ? "Open now · kitchen closes at " + fmtTime(till) : "Kitchen's closed";
+  $("statusText").textContent = ALWAYS_OPEN ? "Open now · order anytime!" : isOpen ? "Open now · kitchen closes at " + fmtTime(till) : "Kitchen's closed";
   document.body.classList.toggle("closed-body", !isOpen);
   $("closedCard").innerHTML = isOpen ? "" :
     '<div class="closed-card"><strong>Closed</strong><p>The elves are resting. Watch for Papa B’s text, he’ll send a fresh link when the diner opens.</p></div>';
