@@ -144,6 +144,12 @@ footer{text-align:center;font-size:13px;color:#8a6c58;padding:10px 0 0}
 .fav{display:inline-block;font-size:12px;font-weight:800;color:#7a4b00;background:#ffe08a;border-radius:999px;padding:2px 9px;margin-bottom:5px}
 .soldout{font-size:13px;font-weight:800;color:#8a94ad;border:2px dashed #c9d2e6;border-radius:999px;padding:8px 12px;white-space:nowrap}
 .item.out h3,.item.out p{opacity:.55}
+.chef{background:#16295a;border-radius:18px;padding:18px 16px;margin-top:26px;color:#eef3ff}
+.chef h2{margin-bottom:6px}
+.chef p{margin:0 0 12px;color:#c9d6f3}
+.chef textarea{margin-bottom:12px;color:#1a2440}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ideaHint{min-height:1.4em;text-align:center;font-size:14px;margin:10px 0 0!important}
 /* ---------- Snowy Night look ---------- */
 .checks{margin:0 -16px}
 .bigbtn{text-decoration:none}
@@ -203,6 +209,14 @@ textarea{border-color:#dbe4f5}
 <main id="main">
   <div id="closedCard"></div>
   <div id="menu"></div>
+  <section class="chef" id="chef" aria-labelledby="chefTitle">
+    <h2 id="chefTitle"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14a4 4 0 1 1 1.5-7.7A4 4 0 0 1 16 6a4 4 0 1 1 1 8z"/><path d="M7 14v5h10v-5"/></svg></span>Tell the chef</h2>
+    <p>Loved something? Craving a dish that's not on the menu? Papa B wants to know.</p>
+    <label for="idea" class="sr">Your suggestion</label>
+    <textarea id="idea" placeholder="e.g. More mozzarella sticks! Or how about breakfast burritos?"></textarea>
+    <a class="bigbtn green" id="sendIdea" href="#">Send to the chef</a>
+    <p class="ideaHint" id="ideaHint" aria-live="polite"></p>
+  </section>
   <footer>Made with love at the North Pole (and Papa B's kitchen)</footer>
 </main>
 
@@ -479,6 +493,12 @@ $("menu").addEventListener("click", e => {
   refresh();
 });
 $("review").addEventListener("click", openReview);
+$("sendIdea").addEventListener("click", e => {
+  const idea = $("idea").value.trim();
+  if (!idea) { e.preventDefault(); $("ideaHint").textContent = "Type your idea first, then tap send."; return; }
+  e.currentTarget.href = smsHref("💡 NORTH POLE DINER SUGGESTION 💡\n" + idea);
+  setTimeout(() => { $("idea").value = ""; $("ideaHint").textContent = "Thanks! Once you hit send, the chef gets it. 🎄"; }, 800);
+});
 $("scrim").addEventListener("click", closeSheet);
 addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 
