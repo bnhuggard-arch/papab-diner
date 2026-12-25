@@ -150,6 +150,13 @@ footer{text-align:center;font-size:13px;color:#8a6c58;padding:10px 0 0}
 .chef textarea{margin-bottom:12px;color:#1a2440}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .ideaHint{min-height:1.4em;text-align:center;font-size:14px;margin:10px 0 0!important}
+.chefLink{position:relative;display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 12px;padding:0 14px;color:#ffe08a;font-weight:700;font-size:15px;text-decoration:none}
+.chefLink:focus-visible,.newNote a:focus-visible,.newNote button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px;border-radius:10px}
+.newNote{display:flex;align-items:center;gap:8px;background:#ffe08a;color:#3d2a00;border-radius:16px;padding:4px 4px 4px 16px;margin:16px 0 0;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.newNote[hidden]{display:none}
+.newNote a{flex:1;color:inherit;text-decoration:none;font-size:16px;padding:10px 0;min-height:44px}
+.newNote button{width:44px;height:44px;border:0;border-radius:12px;background:transparent;font-size:26px;line-height:1;color:#3d2a00}
+nav a.chefChip{color:#ffe08a}
 /* ---------- Snowy Night look ---------- */
 .checks{margin:0 -16px}
 .bigbtn{text-decoration:none}
@@ -201,6 +208,7 @@ textarea{border-color:#dbe4f5}
     <div class="np">NORTH POLE DINER</div>
   </div>
   <div><div class="status" id="status"><span class="dot"></span><span id="statusText">Checking the kitchen…</span></div></div>
+  <a class="chefLink" href="#chef">💡 Tell the chef</a>
   <div class="checks"></div>
 </header>
 
@@ -208,6 +216,7 @@ textarea{border-color:#dbe4f5}
 
 <main id="main">
   <div id="closedCard"></div>
+  <div class="newNote" id="newNote" hidden><a href="#chef" id="newNoteGo"><b>💡 New!</b> Got a craving? Tell the chef.</a><button type="button" id="newNoteX" aria-label="Dismiss">×</button></div>
   <div id="menu"></div>
   <section class="chef" id="chef" aria-labelledby="chefTitle">
     <h2 id="chefTitle"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14a4 4 0 1 1 1.5-7.7A4 4 0 0 1 16 6a4 4 0 1 1 1 8z"/><path d="M7 14v5h10v-5"/></svg></span>Tell the chef</h2>
@@ -318,7 +327,7 @@ function checkOpen(){
 /* ----- Render menu ----- */
 function render(){
   $("tabs").innerHTML = CATS.filter(c => MENU.some(m => m.cat === c.id))
-    .map(c => `<a href="#${c.id}" data-c="${c.id}">${c.label}</a>`).join("");
+    .map(c => `<a href="#${c.id}" data-c="${c.id}">${c.label}</a>`).join("") + `<a href="#chef" data-c="chef" class="chefChip">💡 Tell the chef</a>`;
   $("menu").innerHTML = (SAMPLE_MENU ? '<p class="sample">Sample menu for now. Papa B is out shopping!</p>' : '') +
     CATS.map(c => {
       const groups = MENU_SRC.map((m,g) => [m,g]).filter(([m]) => m.cat === c.id);
@@ -493,6 +502,14 @@ $("menu").addEventListener("click", e => {
   refresh();
 });
 $("review").addEventListener("click", openReview);
+{
+  const SEEN = "pbd_chef_seen";
+  let seen = false; try { seen = localStorage.getItem(SEEN) === "1"; } catch {}
+  const hide = () => { $("newNote").hidden = true; try { localStorage.setItem(SEEN, "1"); } catch {} };
+  if (!seen) $("newNote").hidden = false;
+  $("newNoteX").addEventListener("click", hide);
+  $("newNoteGo").addEventListener("click", hide);
+}
 $("sendIdea").addEventListener("click", e => {
   const idea = $("idea").value.trim();
   if (!idea) { e.preventDefault(); $("ideaHint").textContent = "Type your idea first, then tap send."; return; }
