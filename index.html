@@ -141,6 +141,9 @@ textarea:focus{outline:none;border-color:var(--red)}
 .orderup .bigbtn{background:#fff;color:var(--red);justify-content:center;max-width:320px}
 footer{text-align:center;font-size:13px;color:#8a6c58;padding:10px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.fav{display:inline-block;font-size:12px;font-weight:800;color:#7a4b00;background:#ffe08a;border-radius:999px;padding:2px 9px;margin-bottom:5px}
+.soldout{font-size:13px;font-weight:800;color:#8a94ad;border:2px dashed #c9d2e6;border-radius:999px;padding:8px 12px;white-space:nowrap}
+.item.out h3,.item.out p{opacity:.55}
 /* ---------- Snowy Night look ---------- */
 .checks{margin:0 -16px}
 .bigbtn{text-decoration:none}
@@ -221,10 +224,11 @@ textarea{border-color:#dbe4f5}
 /* =====================================================================
    THE MENU  —  edit this list. cat: apps, mains, desserts, hot, beer
    choices: optional list; each choice gets its own + button
+   fav:true adds a "Diner favorite" tag · out:true shows "Sold out" (set back to false after a restock)
    ===================================================================== */
 const SAMPLE_MENU = false;
 const MENU_SRC = [
-  {cat:"apps", name:"Mozzarella Sticks", desc:"With warm marinara"},
+  {cat:"apps", name:"Mozzarella Sticks", desc:"With warm marinara", fav:true, out:true},
   {cat:"apps", name:"Pretzel Dogs", desc:"With mustard"},
   {cat:"apps", name:"Burrata Plate", desc:"Tomatoes, basil, balsamic, pesto, red pepper hummus, feta and olive mix, crackers and toasted bread",
      choices:["Classic (vegetarian)","With prosciutto"]},
@@ -236,7 +240,7 @@ const MENU_SRC = [
   {cat:"mains", name:"Wagyu Sliders", desc:"On pretzel buns"},
   {cat:"mains", name:"Patty Melt", desc:"With Swiss"},
   {cat:"mains", name:"Grilled Cheese", desc:"Golden and gooey", choices:["Cheddar","Vegan cheddar"]},
-  {cat:"mains", name:"Chicken & Waffles", desc:"Gluten-free tenders with maple syrup"},
+  {cat:"mains", name:"Chicken & Waffles", desc:"Gluten-free tenders with maple syrup", fav:true, out:true},
   {cat:"desserts", name:"Lemon Coconut Cake", desc:"Vegan and gluten free"},
   {cat:"desserts", name:"Biscoff Mousse Cup", desc:""},
   {cat:"desserts", name:"Tiramisu Cake", desc:""},
@@ -305,13 +309,13 @@ function render(){
     CATS.map(c => {
       const groups = MENU_SRC.map((m,g) => [m,g]).filter(([m]) => m.cat === c.id);
       if (!groups.length) return "";
-      const ctl = i => `<div class="qty"><button class="sub" data-i="${i}" data-d="-1" aria-label="One less ${esc(MENU[i].name)}">−</button><b id="q${i}">0</b><button class="add" data-i="${i}" data-d="1" aria-label="Add ${esc(MENU[i].name)}">+</button></div>`;
+      const ctl = i => MENU_SRC[MENU[i].g].out ? `<span class="soldout">Sold out</span>` : `<div class="qty"><button class="sub" data-i="${i}" data-d="-1" aria-label="One less ${esc(MENU[i].name)}">−</button><b id="q${i}">0</b><button class="add" data-i="${i}" data-d="1" aria-label="Add ${esc(MENU[i].name)}">+</button></div>`;
       return `<section id="${c.id}"><h2><span class="ic">${c.icon}</span>${c.label}</h2>` +
         groups.map(([m,g]) => {
           const lines = MENU.map((x,i) => [x,i]).filter(([x]) => x.g === g);
-          const head = `<div><h3>${esc(m.name)}</h3>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}</div>`;
-          if (!m.choices) return `<div class="item" id="it${lines[0][1]}">${head}${ctl(lines[0][1])}</div>`;
-          return `<div class="item group">${head}` +
+          const head = `<div>${m.fav ? '<span class="fav">⭐ Diner favorite</span>' : ''}<h3>${esc(m.name)}</h3>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}</div>`;
+          if (!m.choices) return `<div class="item${m.out ? ' out' : ''}" id="it${lines[0][1]}">${head}${ctl(lines[0][1])}</div>`;
+          return `<div class="item group${m.out ? ' out' : ''}">${head}` +
             lines.map(([x,i]) => `<div class="opt" id="it${i}"><span>${esc(x.label)}</span>${ctl(i)}</div>`).join("") + `</div>`;
         }).join("") + `</section>`;
     }).join("");
@@ -323,7 +327,7 @@ function refresh(){
     total += q;
     const el = $("it"+i); if (!el) return;
     el.classList.toggle("picked", q > 0);
-    $("q"+i).textContent = q;
+    const qe = $("q"+i); if (qe) qe.textContent = q;
   });
   $("count").textContent = total;
   $("bar").classList.toggle("show", total > 0 && isOpen);
